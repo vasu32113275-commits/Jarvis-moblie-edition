@@ -1,88 +1,91 @@
-:root {
-  --bg: #f8fafc;
-  --card: #ffffff;
-  --text: #0f172a;
-  --muted: #475569;
-  --accent: #2563eb;
-  --border: #e2e8f0;
+const chatBox = document.getElementById("chatBox");
+const commandForm = document.getElementById("commandForm");
+const commandInput = document.getElementById("commandInput");
+const micBtn = document.getElementById("micBtn");
+const statusText = document.getElementById("statusText");
+const coreOrb = document.getElementById("coreOrb");
+
+function addMessage(text, sender) {
+  const div = document.createElement("div");
+  div.className = `msg ${sender}`;
+  div.innerHTML = `<span class="label">${sender === "jarvis" ? "JARVIS" : "YOU"}</span>${text}`;
+  chatBox.appendChild(div);
+  chatBox.scrollTop = chatBox.scrollHeight;
 }
 
-body.dark {
-  --bg: #0f172a;
-  --card: #1e293b;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --accent: #3b82f6;
-  --border: #334155;
+function speak(text) {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 1;
+    utterance.pitch = 0.95;
+    window.speechSynthesis.speak(utterance);
+  }
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+function handleCommand(rawText) {
+  const text = rawText.trim();
+  if (!text) return;
+
+  addMessage(text, "user");
+  const cmd = text.toLowerCase();
+  let reply = "Command received. I am still learning that one — try asking for the time, date, or say 'open youtube'.";
+
+  if (cmd.includes("hello") || cmd.includes("hi") || cmd.includes("hey")) {
+    reply = "Hello! All systems are running smoothly. How can I help?";
+  } else if (cmd.includes("time")) {
+    reply = `The current time is ${new Date().toLocaleTimeString()}.`;
+  } else if (cmd.includes("date") || cmd.includes("day")) {
+    reply = `Today is ${new Date().toDateString()}.`;
+  } else if (cmd.includes("open youtube")) {
+    reply = "Opening YouTube.";
+    window.open("https://www.youtube.com", "_blank");
+  } else if (cmd.includes("open google")) {
+    reply = "Opening Google.";
+    window.open("https://www.google.com", "_blank");
+  } else if (cmd.includes("who are you")) {
+    reply = "I am J.A.R.V.I.S., your web-based assistant prototype.";
+  }
+
+  addMessage(reply, "jarvis");
+  speak(reply);
 }
 
-body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 1.5rem;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
+commandForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  handleCommand(commandInput.value);
+  commandInput.value = "";
+});
 
-.card {
-  width: 100%;
-  max-width: 520px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 2rem;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
-}
+// Voice recognition (works in Chrome / Edge)
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-h1 {
-  font-size: 1.75rem;
-  margin-bottom: 0.5rem;
-}
+if (SpeechRecognition) {
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
 
-p {
-  color: var(--muted);
-  line-height: 1.6;
-  margin-bottom: 1.5rem;
-}
+  micBtn.addEventListener("click", () => {
+    recognition.start();
+    coreOrb.classList.add("listening");
+    statusText.textContent = "Listening...";
+  });
 
-.actions {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
+  recognition.addEventListener("result", (e) => {
+    const transcript = e.results[0][0].transcript;
+    handleCommand(transcript);
+  });
 
-button {
-  border: 1px solid var(--border);
-  background: var(--accent);
-  color: #ffffff;
-  padding: 0.65rem 1.1rem;
-  border-radius: 10px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-}
+  recognition.addEventListener("end", () => {
+    coreOrb.classList.remove("listening");
+    statusText.textContent = "System Online — Ready";
+  });
 
-button.secondary {
-  background: transparent;
-  color: var(--text);
+  recognition.addEventListener("error", () => {
+    coreOrb.classList.remove("listening");
+    statusText.textContent = "Mic error — check browser permissions";
+  });
+} else {
+  micBtn.disabled = true;
+  micBtn.title = "Voice recognition is not supported in this browser";
 }
-
-button:hover {
-  opacity: 0.92;
-}
-
-.status {
-  margin-top: 1.25rem;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
