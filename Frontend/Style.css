@@ -1,10 +1,6 @@
 :root {
-  --bg: #050b14;
-  --panel: rgba(10, 25, 47, 0.85);
-  --cyan: #00e5ff;
-  --cyan-dim: rgba(0, 229, 255, 0.25);
-  --text: #e2f6ff;
-  --muted: #7dd3fc;
+  --primary-color: #3498db;
+  --font-size-lg: 18px;
 }
 
 * {
@@ -183,9 +179,8 @@ button {
   cursor: pointer;
 }
 
-button:hover {
-  background: var(--cyan);
-  color: #03101d;
+.button {
+  background-color: var(--primary-color, blue);
 }
 
 @keyframes spin {
@@ -195,4 +190,3 @@ button:hover {
 @keyframes spin-reverse {
   to { transform: rotate(-360deg); }
 }
-
